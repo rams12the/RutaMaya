@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: rutamaya-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${DB_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/01_tablas.sql:/docker-entrypoint-initdb.d/01_tablas.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/99_seed.sql:ro
+
+volumes:
+  postgres_data:
