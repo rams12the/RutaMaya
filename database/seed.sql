@@ -95,3 +95,44 @@ VALUES
     ('Roberto', 'Martínez Díaz', '1955-03-10', '9990000003', 'roberto@example.com'),
     ('Andrea', 'Ramírez Torres', '2015-11-12', '9990000004', 'andrea@example.com'),
     ('Fernando', 'Gómez Ruiz', '1998-07-25', '9990000005', 'fernando@example.com');
+
+
+INSERT INTO tarifa (
+    id_ruta,
+    id_tipo_servicio,
+    orden_escala_origen,
+    orden_escala_destino,
+    precio
+)
+VALUES
+    (1, 1, 1, 2, 150.00),
+    (1, 1, 1, 3, 300.00),
+    (1, 1, 1, 4, 400.00),
+    (1, 1, 2, 3, 180.00),
+    (1, 1, 2, 4, 280.00),
+    (1, 1, 3, 4, 120.00),
+
+    (1, 2, 1, 2, 200.00),
+    (1, 2, 1, 3, 400.00),
+    (1, 2, 1, 4, 500.00),
+    (1, 2, 2, 3, 230.00),
+    (1, 2, 2, 4, 350.00),
+    (1, 2, 3, 4, 150.00),
+
+    (1, 3, 1, 2, 250.00),
+    (1, 3, 1, 3, 480.00),
+    (1, 3, 1, 4, 600.00),
+    (1, 3, 2, 3, 280.00),
+    (1, 3, 2, 4, 420.00),
+    (1, 3, 3, 4, 180.00);
+
+INSERT INTO descuento (
+    nombre,
+    descripcion,
+    porcentaje
+)
+VALUES
+    ('ESTUDIANTE', 'Descuento para estudiantes acreditados', 25.00),
+    ('INAPAM', 'Descuento para personas acreditadas', 50.00),
+    ('MENOR', 'Descuento para menores de edad', 30.00),
+    ('VIAJE_REDONDO', 'Descuento por compra de ida y vuelta', 10.00);
