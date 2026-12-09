@@ -62,3 +62,21 @@ VALUES
     ('Jorge', 'Martínez Ruiz', 'LIC-003', 'A', '2035-08-15'),
     ('Luis', 'Hernández Díaz', 'LIC-004', 'A', '2020-01-01'),
     ('Pedro', 'Sánchez Torres', 'LIC-005', 'B', '2035-10-20');
+
+INSERT INTO anden (
+    id_terminal,
+    numero,
+    tipo,
+    cupo_maximo
+)
+VALUES
+    (1, 1, 'ABORDAJE', 2),
+    (1, 2, 'ABORDAJE', 1),
+    (1, 3, 'DESCENSO', 2),
+    (2, 1, 'ESCALA', 1),
+    (2, 2, 'ESCALA', 2),
+    (3, 1, 'ABORDAJE', 2),
+    (3, 2, 'DESCENSO', 1),
+    (3, 3, 'ESCALA', 2),
+    (4, 1, 'DESCENSO', 2),
+    (4, 2, 'ABORDAJE', 1);
