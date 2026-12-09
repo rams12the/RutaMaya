@@ -27,3 +27,38 @@ VALUES
     ('Económico', 'Servicio básico de transporte'),
     ('Primera Clase', 'Servicio con mayor comodidad'),
     ('Ejecutivo', 'Servicio de categoría superior');
+
+INSERT INTO autobus (numero_economico,placa,
+    modelo,tipo_licencia_requerida,estado)
+VALUES
+    ('RM-001', 'RM001', 'Mercedes-Benz', 'A', 'DISPONIBLE'),
+    ('RM-002', 'RM002', 'Volvo', 'A', 'DISPONIBLE'),
+    ('RM-003', 'RM003', 'Scania', 'A', 'MANTENIMIENTO');
+
+INSERT INTO asiento (id_autobus, numero)
+SELECT id_autobus, numero
+FROM autobus
+CROSS JOIN generate_series(1, 32) AS serie(numero)
+WHERE numero_economico = 'RM-001';
+
+INSERT INTO asiento (id_autobus, numero)
+SELECT id_autobus, numero
+FROM autobus
+CROSS JOIN generate_series(1, 40) AS serie(numero)
+WHERE numero_economico = 'RM-002';
+
+INSERT INTO asiento (id_autobus, numero)
+SELECT id_autobus, numero
+FROM autobus
+CROSS JOIN generate_series(1, 40) AS serie(numero)
+WHERE numero_economico = 'RM-003';
+
+INSERT INTO conductor (nombre,apellidos,numero_licencia,
+    tipo_licencia,fecha_vencimiento_licencia
+)
+VALUES
+    ('Carlos', 'Ramírez López', 'LIC-001', 'A', '2035-12-31'),
+    ('Miguel', 'García Pérez', 'LIC-002', 'A', '2035-06-30'),
+    ('Jorge', 'Martínez Ruiz', 'LIC-003', 'A', '2035-08-15'),
+    ('Luis', 'Hernández Díaz', 'LIC-004', 'A', '2020-01-01'),
+    ('Pedro', 'Sánchez Torres', 'LIC-005', 'B', '2035-10-20');
