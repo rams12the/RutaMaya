@@ -80,3 +80,18 @@ VALUES
     (3, 3, 'ESCALA', 2),
     (4, 1, 'DESCENSO', 2),
     (4, 2, 'ABORDAJE', 1);
+
+
+INSERT INTO pasajero (
+    nombre,
+    apellidos,
+    fecha_nacimiento,
+    telefono,
+    correo
+)
+VALUES
+    ('Daniel', 'López García', '2004-05-15', '9990000001', 'daniel@example.com'),
+    ('María', 'Pérez Sánchez', '1995-08-20', '9990000002', 'maria@example.com'),
+    ('Roberto', 'Martínez Díaz', '1955-03-10', '9990000003', 'roberto@example.com'),
+    ('Andrea', 'Ramírez Torres', '2015-11-12', '9990000004', 'andrea@example.com'),
+    ('Fernando', 'Gómez Ruiz', '1998-07-25', '9990000005', 'fernando@example.com');
