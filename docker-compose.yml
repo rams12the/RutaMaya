@@ -1,6 +1,9 @@
 services:
   db:
-    image: postgres:16
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+
     container_name: rutamaya-db
     restart: unless-stopped
 
@@ -15,6 +18,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/01_tablas.sql:/docker-entrypoint-initdb.d/01_tablas.sql:ro
+      - ./database/triggers:/rutamaya-triggers:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/99_seed.sql:ro
 
 volumes:
