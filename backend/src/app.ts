@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import { AppDataSource } from "./config/data-source";
+import routes from "./routes/index";
+import { rutaNoEncontrada, manejarErrores } from "./middlewares/error.middleware";
 
 const app = express();
 
@@ -22,5 +24,10 @@ app.get("/api/health", async (req, res) => {
         });
     }
 });
+
+app.use("/api", routes);
+
+app.use(rutaNoEncontrada);
+app.use(manejarErrores);
 
 export default app;
