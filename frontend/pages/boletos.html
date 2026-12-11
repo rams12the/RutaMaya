@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Boletos | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="boletos">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Boletos
+                    </h1>
+                    <div class="muted">
+                        Venta por tramo y modificaciones
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Venta de boleto
+                </h2>
+                <form id="sell">
+                    <div class="fields">
+                        <label>
+                            Corrida
+                            <select id="corrida" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Origen
+                            <select id="origen" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Destino
+                            <select id="destino" required="">
+                            </select>
+                        </label>
+                        <label>
+                            ID de autobús (opcional)
+                            <input id="unidad" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Pasajero
+                            <select id="pasajero">
+                            </select>
+                        </label>
+                        <label>
+                            Nombre (nuevo pasajero)
+                            <input id="nombre" type="text"/>
+                        </label>
+                        <label>
+                            Apellidos
+                            <input id="apellidos" type="text"/>
+                        </label>
+                        <label>
+                            Fecha de nacimiento
+                            <input id="nacimiento" type="date"/>
+                        </label>
+                        <label>
+                            ID de descuento (opcional)
+                            <input id="descuento" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Método de pago
+                            <select id="pago" required="">
+                                <option value="EFECTIVO">
+                                    EFECTIVO
+                                </option>
+                                <option value="TARJETA">
+                                    TARJETA
+                                </option>
+                                <option value="TRANSFERENCIA">
+                                    TRANSFERENCIA
+                                </option>
+                            </select>
+                        </label>
+                        <label>
+                            Referencia de pago
+                            <input id="referencia" type="text"/>
+                        </label>
+                    </div>
+                    <p class="muted">
+                        El servidor calcula el precio y descuento al vender. No existe endpoint de cotización. Consulta los ID de descuento en la base de datos.
+                    </p>
+                    <button id="loadSeats" type="button">
+                        Consultar asientos
+                    </button>
+                    <div class="seats" id="seats">
+                    </div>
+                    <p id="selected">
+                        Ningún asiento seleccionado.
+                    </p>
+                    <button>
+                        Confirmar venta
+                    </button>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Cambiar asiento o tramo
+                </h2>
+                <form id="change">
+                    <div class="fields">
+                        <label>
+                            Boleto
+                            <select id="boleto" required="">
+                            </select>
+                        </label>
+                        <label>
+                            ID del nuevo asiento (opcional)
+                            <input id="newSeat" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Orden de origen (opcional)
+                            <input id="newOrigin" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Orden de destino (opcional)
+                            <input id="newDestination" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Motivo
+                            <input id="motivo" type="text"/>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Guardar cambio
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Boletos registrados
+                </h2>
+                <div id="list">
+                    Cargando…
+                </div>
+            </section>
+            <section class="panel">
+                <h2>
+                    Detalle, pago e historial
+                </h2>
+                <pre id="result">Selecciona un boleto.</pre>
+            </section>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/boletos.js">
+        </script>
+    </body>
+</html>

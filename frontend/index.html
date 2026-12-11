@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Panel de administración | RutaMaya
+        </title>
+        <link href="css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="inicio">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Panel de administración
+                    </h1>
+                    <div class="muted">
+                        Resumen general de operaciones
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <div class="cards">
+                <section class="panel">
+                    <div class="muted">
+                        Corridas
+                    </div>
+                    <div class="metric" id="corridas-count">
+                        —
+                    </div>
+                    <a href="pages/corridas.html">
+                        Ver módulo
+                    </a>
+                </section>
+                <section class="panel">
+                    <div class="muted">
+                        Boletos
+                    </div>
+                    <div class="metric" id="boletos-count">
+                        —
+                    </div>
+                    <a href="pages/boletos.html">
+                        Ver módulo
+                    </a>
+                </section>
+                <section class="panel">
+                    <div class="muted">
+                        Conductores
+                    </div>
+                    <div class="metric" id="conductores-count">
+                        —
+                    </div>
+                    <a href="pages/conductores.html">
+                        Ver módulo
+                    </a>
+                </section>
+                <section class="panel">
+                    <div class="muted">
+                        Equipaje
+                    </div>
+                    <div class="metric" id="equipajes-count">
+                        —
+                    </div>
+                    <a href="pages/equipaje.html">
+                        Ver módulo
+                    </a>
+                </section>
+            </div>
+            <section class="panel">
+                <h2>
+                    Corridas registradas
+                </h2>
+                <div id="recent">
+                    Cargando…
+                </div>
+            </section>
+        </main>
+        <script src="js/api.js">
+        </script>
+        <script src="js/main.js">
+        </script>
+    </body>
+</html>

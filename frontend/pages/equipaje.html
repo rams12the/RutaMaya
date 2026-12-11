@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Equipaje | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="equipaje">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Equipaje
+                    </h1>
+                    <div class="muted">
+                        Documentación, entrega e historial
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Documentar equipaje
+                </h2>
+                <form id="register">
+                    <div class="fields">
+                        <label>
+                            Boleto
+                            <select id="boleto" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Código de talón
+                            <input id="talon" required="" type="text"/>
+                        </label>
+                        <label>
+                            Descripción
+                            <input id="descripcion" required="" type="text"/>
+                        </label>
+                        <label>
+                            Peso (kg)
+                            <input id="peso" min="0.01" required="" step="0.01" type="number"/>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Registrar equipaje
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Actualizar estado
+                </h2>
+                <form id="update">
+                    <div class="fields">
+                        <label>
+                            Equipaje
+                            <select id="equipaje" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Nuevo estado
+                            <select id="estado" required="">
+                                <option value="DOCUMENTADO">
+                                    DOCUMENTADO
+                                </option>
+                                <option value="EN_TRANSITO">
+                                    EN TRANSITO
+                                </option>
+                                <option value="DESCARGADO">
+                                    DESCARGADO
+                                </option>
+                                <option value="ENTREGADO">
+                                    ENTREGADO
+                                </option>
+                                <option value="DEVOLUCION_PENDIENTE">
+                                    DEVOLUCION PENDIENTE
+                                </option>
+                            </select>
+                        </label>
+                        <label>
+                            Código de talón para entrega
+                            <input id="codigo" type="text"/>
+                        </label>
+                        <label>
+                            Observación
+                            <input id="observacion" type="text"/>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Actualizar estado
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Equipaje registrado
+                </h2>
+                <div id="list">
+                    Cargando…
+                </div>
+            </section>
+            <section class="panel">
+                <h2>
+                    Detalle e historial
+                </h2>
+                <pre id="result">Selecciona un registro.</pre>
+            </section>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/equipaje.js">
+        </script>
+    </body>
+</html>

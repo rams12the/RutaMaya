@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Conductores | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="conductores">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Conductores
+                    </h1>
+                    <div class="muted">
+                        Licencias y asignación de personal
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Asignar conductor
+                </h2>
+                <form id="assign">
+                    <div class="fields">
+                        <label>
+                            Corrida
+                            <select id="corrida" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Conductor
+                            <select id="conductor" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Rol
+                            <select id="rol" required="">
+                                <option value="TITULAR">
+                                    Titular
+                                </option>
+                                <option value="RELEVO">
+                                    Relevo
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Asignar conductor
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Conductores registrados
+                </h2>
+                <div id="people">
+                    Cargando…
+                </div>
+            </section>
+            <section class="panel">
+                <h2>
+                    Asignaciones
+                </h2>
+                <div id="list">
+                    Cargando…
+                </div>
+            </section>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/conductores.js">
+        </script>
+    </body>
+</html>
