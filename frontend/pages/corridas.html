@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Corridas | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="corridas">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Corridas
+                    </h1>
+                    <div class="muted">
+                        Programación y cancelación de viajes
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Nueva corrida
+                </h2>
+                <form id="create">
+                    <div class="fields">
+                        <label>
+                            Ruta
+                            <select id="ruta" required="">
+                            </select>
+                        </label>
+                        <label>
+                            ID del tipo de servicio
+                            <input id="servicio" min="1" required="" type="number"/>
+                        </label>
+                        <label>
+                            Fecha y hora de salida
+                            <input id="salida" required="" type="datetime-local"/>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Programar corrida
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <p class="muted">
+                La llegada se calcula en el servidor. Consulta los ID de servicio en la base de datos.
+            </p>
+            <section class="panel">
+                <h2>
+                    Corridas registradas
+                </h2>
+                <div id="list">
+                    Cargando…
+                </div>
+            </section>
+            <pre hidden="" id="result"></pre>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/corridas.js">
+        </script>
+    </body>
+</html>

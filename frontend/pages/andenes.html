@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Andenes | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="andenes">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Andenes
+                    </h1>
+                    <div class="muted">
+                        Reservas y capacidad de ocupación
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Asignar andén
+                </h2>
+                <form id="assign">
+                    <div class="fields">
+                        <label>
+                            Corrida
+                            <select id="corrida" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Andén
+                            <select id="anden" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Inicio de ocupación
+                            <input id="inicio" required="" type="datetime-local"/>
+                        </label>
+                        <label>
+                            Fin de ocupación
+                            <input id="fin" required="" type="datetime-local"/>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Asignar andén
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Andenes registrados
+                </h2>
+                <div id="platforms">
+                    Cargando…
+                </div>
+            </section>
+            <section class="panel">
+                <h2>
+                    Asignaciones
+                </h2>
+                <div id="list">
+                    Cargando…
+                </div>
+            </section>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/andenes.js">
+        </script>
+    </body>
+</html>

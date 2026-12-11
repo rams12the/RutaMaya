@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width,initial-scale=1" name="viewport"/>
+        <title>
+            Autobuses | RutaMaya
+        </title>
+        <link href="../css/styles.css" rel="stylesheet"/>
+    </head>
+    <body data-page="autobuses">
+        <aside>
+            <h2>
+                RutaMaya
+            </h2>
+            <p>
+                Administración de terminal
+            </p>
+            <nav id="nav">
+            </nav>
+        </aside>
+        <main>
+            <header>
+                <div>
+                    <h1>
+                        Autobuses
+                    </h1>
+                    <div class="muted">
+                        Consulta de asientos por unidad y tramo
+                    </div>
+                </div>
+                <small id="health">
+                    Comprobando API…
+                </small>
+            </header>
+            <div class="notice" hidden="" id="notice" role="status">
+            </div>
+            <section class="panel">
+                <h2>
+                    Consultar unidad de una corrida
+                </h2>
+                <form id="search">
+                    <div class="fields">
+                        <label>
+                            Corrida
+                            <select id="corrida" required="">
+                            </select>
+                        </label>
+                        <label>
+                            ID de autobús (si no hay asignación)
+                            <input id="unidad" min="1" type="number"/>
+                        </label>
+                        <label>
+                            Origen
+                            <select id="origen" required="">
+                            </select>
+                        </label>
+                        <label>
+                            Destino
+                            <select id="destino" required="">
+                            </select>
+                        </label>
+                    </div>
+                    <div class="actions">
+                        <button>
+                            Consultar asientos
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel">
+                <h2>
+                    Asientos
+                </h2>
+                <p class="muted">
+                    La API actual no ofrece catálogo, mantenimiento ni asignación de autobuses. Esta pantalla consulta los asientos mediante una corrida.
+                </p>
+                <div id="list">
+                </div>
+            </section>
+        </main>
+        <script src="../js/api.js">
+        </script>
+        <script src="../js/main.js">
+        </script>
+        <script src="../js/autobuses.js">
+        </script>
+    </body>
+</html>
