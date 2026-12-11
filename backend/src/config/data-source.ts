@@ -17,6 +17,13 @@ import { Pago } from "../entity/Pago";
 import { Reembolso } from "../entity/Reembolso";
 import { HistorialBoleto } from "../entity/HistorialBoleto";
 import { AsignacionUnidad } from "../entity/AsignacionUnidad";
+import { Autobus } from "../entity/Autobus";
+import { Conductor } from "../entity/Conductor";
+import { AsignacionConductor } from "../entity/AsignacionConductor";
+import { Anden } from "../entity/Anden";
+import { AsignacionAnden } from "../entity/AsignacionAnden";
+import { Equipaje } from "../entity/Equipaje";
+import { HistorialEquipaje } from "../entity/HistorialEquipaje";
 
 dotenv.config({
     path: path.resolve(__dirname, "../../../.env")
@@ -46,6 +53,13 @@ export const AppDataSource = new DataSource({
         Pago,
         Reembolso,
         HistorialBoleto,
-        AsignacionUnidad
+        AsignacionUnidad,
+        Autobus,
+        Conductor,
+        AsignacionConductor,
+        Anden,
+        AsignacionAnden,
+        Equipaje,
+        HistorialEquipaje
     ]
 });
