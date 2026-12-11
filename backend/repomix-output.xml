@@ -1,0 +1,1477 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  config/
+    data-source.ts
+  controllers/
+    boleto.controller.ts
+    consulta.controller.ts
+    corrida.controller.ts
+  entity/
+    Asiento.ts
+    AsignacionUnidad.ts
+    Boleto.ts
+    Corrida.ts
+    Descuento.ts
+    Escala.ts
+    HistorialBoleto.ts
+    ItinerarioCorrida.ts
+    Pago.ts
+    Pasajero.ts
+    Reembolso.ts
+    Ruta.ts
+    Tarifa.ts
+    Terminal.ts
+    TipoServicio.ts
+  middlewares/
+    AppError.ts
+    error.middleware.ts
+  routes/
+    boleto.routes.ts
+    consulta.routes.ts
+    corrida.routes.ts
+    index.ts
+  services/
+    boleto.service.ts
+    consulta.service.ts
+    corrida.service.ts
+  app.ts
+  server.ts
+.gitkeep
+package.json
+tsconfig.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/config/data-source.ts">
+import "reflect-metadata";
+import { DataSource } from "typeorm";
+import dotenv from "dotenv";
+import path from "node:path";
+import { Terminal } from "../entity/Terminal";
+import { Ruta } from "../entity/Ruta";
+import { Escala } from "../entity/Escala";
+import { TipoServicio } from "../entity/TipoServicio";
+import { Corrida } from "../entity/Corrida";
+import { ItinerarioCorrida } from "../entity/ItinerarioCorrida";
+import { Pasajero } from "../entity/Pasajero";
+import { Asiento } from "../entity/Asiento";
+import { Tarifa } from "../entity/Tarifa";
+import { Descuento } from "../entity/Descuento";
+import { Boleto } from "../entity/Boleto";
+import { Pago } from "../entity/Pago";
+import { Reembolso } from "../entity/Reembolso";
+import { HistorialBoleto } from "../entity/HistorialBoleto";
+import { AsignacionUnidad } from "../entity/AsignacionUnidad";
+
+dotenv.config({
+    path: path.resolve(__dirname, "../../../.env")
+});
+
+export const AppDataSource = new DataSource({
+    type: "postgres",
+    host: process.env.DB_HOST || "localhost",
+    port: Number(process.env.DB_PORT || 5432),
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    synchronize: false,
+    logging: false,
+    entities: [
+        Terminal,
+        Ruta,
+        Escala,
+        TipoServicio,
+        Corrida,
+        ItinerarioCorrida,
+        Pasajero,
+        Asiento,
+        Tarifa,
+        Descuento,
+        Boleto,
+        Pago,
+        Reembolso,
+        HistorialBoleto,
+        AsignacionUnidad
+    ]
+});
+</file>
+
+<file path="src/controllers/boleto.controller.ts">
+import { Request, Response } from "express";
+import { venderBoleto, cambiarAsiento } from "../services/boleto.service";
+
+export async function vender(req: Request, res: Response): Promise<void> {
+    const boleto = await venderBoleto(req.body ?? {});
+
+    res.status(201).json({
+        mensaje: "Boleto vendido correctamente.",
+        boleto
+    });
+}
+
+export async function cambiar(req: Request, res: Response): Promise<void> {
+    const boleto = await cambiarAsiento(Number(req.params.id), req.body ?? {});
+
+    res.status(200).json({
+        mensaje: "Boleto actualizado correctamente.",
+        boleto
+    });
+}
+</file>
+
+<file path="src/controllers/consulta.controller.ts">
+import { Request, Response } from "express";
+import * as consulta from "../services/consulta.service";
+
+export async function terminales(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.listarTerminales());
+}
+
+export async function rutas(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.listarRutas());
+}
+
+export async function escalas(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.listarEscalas(Number(req.params.id)));
+}
+
+export async function corridas(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.listarCorridas());
+}
+
+export async function corrida(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.obtenerCorrida(Number(req.params.id)));
+}
+
+export async function asientos(req: Request, res: Response): Promise<void> {
+    const idAutobus = req.query.id_autobus ? Number(req.query.id_autobus) : undefined;
+
+    res.json(await consulta.listarAsientos(
+        Number(req.params.id),
+        Number(req.query.origen),
+        Number(req.query.destino),
+        idAutobus
+    ));
+}
+
+export async function pasajeros(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.listarPasajeros());
+}
+
+export async function boletos(req: Request, res: Response): Promise<void> {
+    const idCorrida = req.query.id_corrida ? Number(req.query.id_corrida) : undefined;
+
+    res.json(await consulta.listarBoletos(idCorrida));
+}
+
+export async function boleto(req: Request, res: Response): Promise<void> {
+    res.json(await consulta.obtenerBoleto(Number(req.params.id)));
+}
+</file>
+
+<file path="src/controllers/corrida.controller.ts">
+import { Request, Response } from "express";
+import { crearCorrida, cancelarCorrida } from "../services/corrida.service";
+
+export async function crear(req: Request, res: Response): Promise<void> {
+    const corrida = await crearCorrida(req.body ?? {});
+
+    res.status(201).json({
+        mensaje: "Corrida programada correctamente.",
+        corrida
+    });
+}
+
+export async function cancelar(req: Request, res: Response): Promise<void> {
+    const resultado = await cancelarCorrida(Number(req.params.id));
+
+    res.status(200).json(resultado);
+}
+</file>
+
+<file path="src/entity/Asiento.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("asiento")
+export class Asiento {
+    @PrimaryGeneratedColumn()
+    id_asiento!: number;
+
+    @Column({ type: "integer" })
+    id_autobus!: number;
+
+    @Column({ type: "integer" })
+    numero!: number;
+
+    @Column({ type: "boolean" })
+    activo!: boolean;
+}
+</file>
+
+<file path="src/entity/AsignacionUnidad.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Corrida } from "./Corrida";
+
+@Entity("asignacion_unidad")
+export class AsignacionUnidad {
+    @PrimaryGeneratedColumn()
+    id_asignacion_unidad!: number;
+
+    @Column({ type: "integer" })
+    id_corrida!: number;
+
+    @Column({ type: "integer" })
+    id_autobus!: number;
+
+    @Column({ type: "timestamp" })
+    fecha_asignacion!: Date;
+
+    @Column({ type: "timestamp", nullable: true })
+    fecha_liberacion!: Date | null;
+
+    @Column({ type: "varchar", length: 20 })
+    estado_asignacion!: string;
+
+    @ManyToOne(() => Corrida)
+    @JoinColumn({ name: "id_corrida" })
+    corrida!: Corrida;
+}
+</file>
+
+<file path="src/entity/Boleto.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from "typeorm";
+import { Pasajero } from "./Pasajero";
+import { Corrida } from "./Corrida";
+import { Asiento } from "./Asiento";
+import { Tarifa } from "./Tarifa";
+import { Descuento } from "./Descuento";
+import { Pago } from "./Pago";
+
+@Entity("boleto")
+export class Boleto {
+    @PrimaryGeneratedColumn()
+    id_boleto!: number;
+
+    @Column({ type: "integer" })
+    id_pasajero!: number;
+
+    @Column({ type: "integer" })
+    id_corrida!: number;
+
+    @Column({ type: "integer" })
+    id_ruta!: number;
+
+    @Column({ type: "integer" })
+    id_asiento!: number;
+
+    @Column({ type: "integer" })
+    orden_escala_origen!: number;
+
+    @Column({ type: "integer" })
+    orden_escala_destino!: number;
+
+    @Column({ type: "timestamp" })
+    fecha_emision!: Date;
+
+    @Column({ type: "timestamp", nullable: true })
+    fecha_cancelacion!: Date | null;
+
+    @Column({ type: "varchar", length: 20 })
+    estado!: string;
+
+    @Column({ type: "integer", nullable: true })
+    id_tarifa!: number | null;
+
+    @Column({ type: "integer", nullable: true })
+    id_descuento!: number | null;
+
+    @Column({ type: "numeric", precision: 10, scale: 2, nullable: true })
+    precio_base!: string | null;
+
+    @Column({ type: "numeric", precision: 10, scale: 2 })
+    monto_descuento!: string;
+
+    @Column({ type: "numeric", precision: 10, scale: 2, nullable: true, insert: false, update: false })
+    precio_total!: string | null;
+
+    @ManyToOne(() => Pasajero)
+    @JoinColumn({ name: "id_pasajero" })
+    pasajero!: Pasajero;
+
+    @ManyToOne(() => Corrida)
+    @JoinColumn({ name: "id_corrida" })
+    corrida!: Corrida;
+
+    @ManyToOne(() => Asiento)
+    @JoinColumn({ name: "id_asiento" })
+    asiento!: Asiento;
+
+    @ManyToOne(() => Tarifa)
+    @JoinColumn({ name: "id_tarifa" })
+    tarifa!: Tarifa | null;
+
+    @ManyToOne(() => Descuento)
+    @JoinColumn({ name: "id_descuento" })
+    descuento!: Descuento | null;
+
+    @OneToMany(() => Pago, (pago) => pago.boleto)
+    pagos!: Pago[];
+}
+</file>
+
+<file path="src/entity/Corrida.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColumn } from "typeorm";
+import { Ruta } from "./Ruta";
+import { TipoServicio } from "./TipoServicio";
+import { ItinerarioCorrida } from "./ItinerarioCorrida";
+
+@Entity("corrida")
+export class Corrida {
+    @PrimaryGeneratedColumn()
+    id_corrida!: number;
+
+    @Column({ type: "integer" })
+    id_ruta!: number;
+
+    @Column({ type: "integer" })
+    id_tipo_servicio!: number;
+
+    @Column({ type: "timestamp" })
+    fecha_hora_salida_prog!: Date;
+
+    @Column({ type: "timestamp" })
+    fecha_hora_llegada_prog!: Date;
+
+    @Column({ type: "varchar", length: 30 })
+    estado!: string;
+
+    @ManyToOne(() => Ruta)
+    @JoinColumn({ name: "id_ruta" })
+    ruta!: Ruta;
+
+    @ManyToOne(() => TipoServicio)
+    @JoinColumn({ name: "id_tipo_servicio" })
+    tipo_servicio!: TipoServicio;
+
+    @OneToMany(() => ItinerarioCorrida, (itinerario) => itinerario.corrida)
+    itinerario!: ItinerarioCorrida[];
+}
+</file>
+
+<file path="src/entity/Descuento.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("descuento")
+export class Descuento {
+    @PrimaryGeneratedColumn()
+    id_descuento!: number;
+
+    @Column({ type: "varchar", length: 50 })
+    nombre!: string;
+
+    @Column({ type: "varchar", length: 200, nullable: true })
+    descripcion!: string | null;
+
+    @Column({ type: "numeric", precision: 5, scale: 2 })
+    porcentaje!: string;
+
+    @Column({ type: "boolean" })
+    activo!: boolean;
+}
+</file>
+
+<file path="src/entity/Escala.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Ruta } from "./Ruta";
+import { Terminal } from "./Terminal";
+
+@Entity("escala")
+export class Escala {
+    @PrimaryGeneratedColumn()
+    id_escala!: number;
+
+    @Column({ type: "integer" })
+    id_ruta!: number;
+
+    @Column({ type: "integer" })
+    id_terminal!: number;
+
+    @Column({ type: "integer" })
+    orden!: number;
+
+    @Column({ type: "numeric", precision: 8, scale: 2 })
+    distancia_km!: string;
+
+    @Column({ type: "integer" })
+    tiempo_estimado_minutos!: number;
+
+    @ManyToOne(() => Ruta, (ruta) => ruta.escalas)
+    @JoinColumn({ name: "id_ruta" })
+    ruta!: Ruta;
+
+    @ManyToOne(() => Terminal)
+    @JoinColumn({ name: "id_terminal" })
+    terminal!: Terminal;
+}
+</file>
+
+<file path="src/entity/HistorialBoleto.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Boleto } from "./Boleto";
+
+@Entity("historial_boleto")
+export class HistorialBoleto {
+    @PrimaryGeneratedColumn()
+    id_historial_boleto!: number;
+
+    @Column({ type: "integer" })
+    id_boleto!: number;
+
+    @Column({ type: "varchar", length: 30 })
+    tipo_cambio!: string;
+
+    @Column({ type: "jsonb" })
+    datos_anteriores!: Record<string, unknown>;
+
+    @Column({ type: "jsonb" })
+    datos_nuevos!: Record<string, unknown>;
+
+    @Column({ type: "varchar", length: 250, nullable: true })
+    motivo!: string | null;
+
+    @Column({ type: "timestamp" })
+    fecha_cambio!: Date;
+
+    @ManyToOne(() => Boleto)
+    @JoinColumn({ name: "id_boleto" })
+    boleto!: Boleto;
+}
+</file>
+
+<file path="src/entity/ItinerarioCorrida.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Corrida } from "./Corrida";
+import { Escala } from "./Escala";
+
+@Entity("itinerario_corrida")
+export class ItinerarioCorrida {
+    @PrimaryGeneratedColumn()
+    id_itinerario!: number;
+
+    @Column({ type: "integer" })
+    id_corrida!: number;
+
+    @Column({ type: "integer" })
+    id_escala!: number;
+
+    @Column({ type: "integer" })
+    id_ruta!: number;
+
+    @Column({ type: "timestamp", nullable: true })
+    hora_llegada_prog!: Date | null;
+
+    @Column({ type: "timestamp", nullable: true })
+    hora_salida_prog!: Date | null;
+
+    @Column({ type: "timestamp", nullable: true })
+    hora_llegada_real!: Date | null;
+
+    @Column({ type: "timestamp", nullable: true })
+    hora_salida_real!: Date | null;
+
+    @ManyToOne(() => Corrida, (corrida) => corrida.itinerario)
+    @JoinColumn({ name: "id_corrida" })
+    corrida!: Corrida;
+
+    @ManyToOne(() => Escala)
+    @JoinColumn({ name: "id_escala" })
+    escala!: Escala;
+}
+</file>
+
+<file path="src/entity/Pago.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Boleto } from "./Boleto";
+
+@Entity("pago")
+export class Pago {
+    @PrimaryGeneratedColumn()
+    id_pago!: number;
+
+    @Column({ type: "integer" })
+    id_boleto!: number;
+
+    @Column({ type: "numeric", precision: 10, scale: 2 })
+    monto!: string;
+
+    @Column({ type: "varchar", length: 30 })
+    metodo_pago!: string;
+
+    @Column({ type: "varchar", length: 100, nullable: true })
+    referencia!: string | null;
+
+    @Column({ type: "timestamp" })
+    fecha_pago!: Date;
+
+    @Column({ type: "varchar", length: 20 })
+    estado!: string;
+
+    @ManyToOne(() => Boleto, (boleto) => boleto.pagos)
+    @JoinColumn({ name: "id_boleto" })
+    boleto!: Boleto;
+}
+</file>
+
+<file path="src/entity/Pasajero.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("pasajero")
+export class Pasajero {
+    @PrimaryGeneratedColumn()
+    id_pasajero!: number;
+
+    @Column({ type: "varchar", length: 100 })
+    nombre!: string;
+
+    @Column({ type: "varchar", length: 100 })
+    apellidos!: string;
+
+    @Column({ type: "date" })
+    fecha_nacimiento!: string;
+
+    @Column({ type: "varchar", length: 20, nullable: true })
+    telefono!: string | null;
+
+    @Column({ type: "varchar", length: 150, nullable: true })
+    correo!: string | null;
+}
+</file>
+
+<file path="src/entity/Reembolso.ts">
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm";
+import { Pago } from "./Pago";
+
+@Entity("reembolso")
+export class Reembolso {
+    @PrimaryGeneratedColumn()
+    id_reembolso!: number;
+
+    @Column({ type: "integer" })
+    id_pago!: number;
+
+    @Column({ type: "numeric", precision: 10, scale: 2 })
+    monto!: string;
+
+    @Column({ type: "varchar", length: 250 })
+    motivo!: string;
+
+    @Column({ type: "timestamp" })
+    fecha_solicitud!: Date;
+
+    @Column({ type: "timestamp", nullable: true })
+    fecha_reembolso!: Date | null;
+
+    @Column({ type: "varchar", length: 20 })
+    estado!: string;
+
+    @ManyToOne(() => Pago)
+    @JoinColumn({ name: "id_pago" })
+    pago!: Pago;
+}
+</file>
+
+<file path="src/entity/Ruta.ts">
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from "typeorm";
+import { Escala } from "./Escala";
+
+@Entity("ruta")
+export class Ruta {
+    @PrimaryGeneratedColumn()
+    id_ruta!: number;
+
+    @Column({ type: "varchar", length: 150 })
+    nombre!: string;
+
+    @Column({ type: "boolean" })
+    activa!: boolean;
+
+    @OneToMany(() => Escala, (escala) => escala.ruta)
+    escalas!: Escala[];
+}
+</file>
+
+<file path="src/entity/Tarifa.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("tarifa")
+export class Tarifa {
+    @PrimaryGeneratedColumn()
+    id_tarifa!: number;
+
+    @Column({ type: "integer" })
+    id_ruta!: number;
+
+    @Column({ type: "integer" })
+    id_tipo_servicio!: number;
+
+    @Column({ type: "integer" })
+    orden_escala_origen!: number;
+
+    @Column({ type: "integer" })
+    orden_escala_destino!: number;
+
+    @Column({ type: "numeric", precision: 10, scale: 2 })
+    precio!: string;
+
+    @Column({ type: "boolean" })
+    activa!: boolean;
+}
+</file>
+
+<file path="src/entity/Terminal.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("terminal")
+export class Terminal {
+    @PrimaryGeneratedColumn()
+    id_terminal!: number;
+
+    @Column({ type: "varchar", length: 100 })
+    nombre!: string;
+
+    @Column({ type: "varchar", length: 100 })
+    ciudad!: string;
+
+    @Column({ type: "varchar", length: 100 })
+    estado!: string;
+}
+</file>
+
+<file path="src/entity/TipoServicio.ts">
+import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+
+@Entity("tipo_servicio")
+export class TipoServicio {
+    @PrimaryGeneratedColumn()
+    id_tipo_servicio!: number;
+
+    @Column({ type: "varchar", length: 50 })
+    nombre!: string;
+
+    @Column({ type: "varchar", length: 200, nullable: true })
+    descripcion!: string | null;
+}
+</file>
+
+<file path="src/middlewares/AppError.ts">
+export class AppError extends Error {
+    statusCode: number;
+
+    constructor(mensaje: string, statusCode = 400) {
+        super(mensaje);
+        this.statusCode = statusCode;
+    }
+}
+</file>
+
+<file path="src/middlewares/error.middleware.ts">
+import { Request, Response, NextFunction } from "express";
+import { QueryFailedError } from "typeorm";
+import { AppError } from "./AppError";
+
+interface ErrorPostgres {
+    code?: string;
+    detail?: string;
+    column?: string;
+    constraint?: string;
+    message: string;
+}
+
+const respuestasPostgres: Record<string, { status: number; mensaje: string }> = {
+    "23505": { status: 409, mensaje: "Ya existe un registro con esos datos." },
+    "23503": { status: 400, mensaje: "Uno de los registros relacionados no existe." },
+    "23514": { status: 400, mensaje: "Los datos no cumplen con las reglas de la base de datos." },
+    "23502": { status: 400, mensaje: "Falta un campo obligatorio." },
+    "22P02": { status: 400, mensaje: "Uno de los datos tiene un formato inválido." },
+    "22007": { status: 400, mensaje: "La fecha u hora tiene un formato inválido." },
+    "22008": { status: 400, mensaje: "La fecha u hora está fuera de rango." }
+};
+
+export function rutaNoEncontrada(req: Request, res: Response): void {
+    res.status(404).json({
+        error: true,
+        mensaje: `La ruta ${req.method} ${req.originalUrl} no existe.`
+    });
+}
+
+export function manejarErrores(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+    if (err instanceof AppError) {
+        res.status(err.statusCode).json({ error: true, mensaje: err.message });
+        return;
+    }
+
+    if (err instanceof QueryFailedError) {
+        const pg = err.driverError as ErrorPostgres;
+
+        if (pg.code === "P0001") {
+            res.status(409).json({ error: true, mensaje: pg.message });
+            return;
+        }
+
+        const respuesta = pg.code ? respuestasPostgres[pg.code] : undefined;
+
+        if (respuesta) {
+            res.status(respuesta.status).json({
+                error: true,
+                mensaje: respuesta.mensaje,
+                detalle: pg.detail ?? pg.column ?? pg.constraint ?? null
+            });
+            return;
+        }
+    }
+
+    if (err instanceof SyntaxError && "body" in err) {
+        res.status(400).json({ error: true, mensaje: "El cuerpo de la petición no es un JSON válido." });
+        return;
+    }
+
+    console.error(err);
+
+    res.status(500).json({ error: true, mensaje: "Error interno del servidor." });
+}
+</file>
+
+<file path="src/routes/boleto.routes.ts">
+import { Router } from "express";
+import { vender, cambiar } from "../controllers/boleto.controller";
+
+const router = Router();
+
+router.post("/", vender);
+router.patch("/:id/cambiar-asiento", cambiar);
+
+export default router;
+</file>
+
+<file path="src/routes/consulta.routes.ts">
+import { Router } from "express";
+import { terminales, rutas, escalas, corridas, corrida, asientos, pasajeros, boletos, boleto } from "../controllers/consulta.controller";
+
+const router = Router();
+
+router.get("/terminales", terminales);
+router.get("/rutas", rutas);
+router.get("/rutas/:id/escalas", escalas);
+router.get("/corridas", corridas);
+router.get("/corridas/:id", corrida);
+router.get("/corridas/:id/asientos", asientos);
+router.get("/pasajeros", pasajeros);
+router.get("/boletos", boletos);
+router.get("/boletos/:id", boleto);
+
+export default router;
+</file>
+
+<file path="src/routes/corrida.routes.ts">
+import { Router } from "express";
+import { crear, cancelar } from "../controllers/corrida.controller";
+
+const router = Router();
+
+router.post("/", crear);
+router.patch("/:id/cancelar", cancelar);
+
+export default router;
+</file>
+
+<file path="src/routes/index.ts">
+import { Router } from "express";
+import corridaRoutes from "./corrida.routes";
+import boletoRoutes from "./boleto.routes";
+import consultaRoutes from "./consulta.routes";
+
+const router = Router();
+
+router.use("/corridas", corridaRoutes);
+router.use("/boletos", boletoRoutes);
+router.use("/", consultaRoutes);
+
+export default router;
+</file>
+
+<file path="src/services/boleto.service.ts">
+import { AppDataSource } from "../config/data-source";
+import { Boleto } from "../entity/Boleto";
+import { Corrida } from "../entity/Corrida";
+import { Asiento } from "../entity/Asiento";
+import { Pasajero } from "../entity/Pasajero";
+import { Tarifa } from "../entity/Tarifa";
+import { Descuento } from "../entity/Descuento";
+import { Pago } from "../entity/Pago";
+import { HistorialBoleto } from "../entity/HistorialBoleto";
+import { AppError } from "../middlewares/AppError";
+
+const METODOS_PAGO = ["EFECTIVO", "TARJETA", "TRANSFERENCIA"];
+
+interface DatosPasajero {
+    nombre?: string;
+    apellidos?: string;
+    fecha_nacimiento?: string;
+    telefono?: string;
+    correo?: string;
+}
+
+interface DatosVenta {
+    id_corrida?: number;
+    id_pasajero?: number;
+    pasajero?: DatosPasajero;
+    id_asiento?: number;
+    orden_escala_origen?: number;
+    orden_escala_destino?: number;
+    id_descuento?: number;
+    metodo_pago?: string;
+    referencia?: string;
+}
+
+interface DatosCambio {
+    id_asiento?: number;
+    orden_escala_origen?: number;
+    orden_escala_destino?: number;
+    motivo?: string;
+}
+
+function relacionesBoleto() {
+    return {
+        pasajero: true,
+        corrida: true,
+        asiento: true,
+        tarifa: true,
+        descuento: true,
+        pagos: true
+    };
+}
+
+export async function venderBoleto(datos: DatosVenta) {
+    const { id_corrida, id_pasajero, pasajero, id_asiento, orden_escala_origen, orden_escala_destino, id_descuento, metodo_pago, referencia } = datos;
+
+    if (!id_corrida || !id_asiento || !orden_escala_origen || !orden_escala_destino || !metodo_pago) {
+        throw new AppError("Los campos id_corrida, id_asiento, orden_escala_origen, orden_escala_destino y metodo_pago son obligatorios.");
+    }
+
+    if (!id_pasajero && !pasajero) {
+        throw new AppError("Debe enviar id_pasajero o los datos del pasajero.");
+    }
+
+    if (orden_escala_destino <= orden_escala_origen) {
+        throw new AppError("La escala de destino debe ser posterior a la escala de origen.");
+    }
+
+    if (!METODOS_PAGO.includes(metodo_pago)) {
+        throw new AppError("El método de pago debe ser EFECTIVO, TARJETA o TRANSFERENCIA.");
+    }
+
+    return AppDataSource.transaction(async (manager) => {
+        const corrida = await manager.findOneBy(Corrida, { id_corrida });
+
+        if (!corrida) {
+            throw new AppError("La corrida no existe.", 404);
+        }
+
+        if (corrida.estado !== "PROGRAMADA") {
+            throw new AppError(`No se pueden vender boletos para una corrida en estado ${corrida.estado}.`, 409);
+        }
+
+        const asiento = await manager.findOneBy(Asiento, { id_asiento });
+
+        if (!asiento || !asiento.activo) {
+            throw new AppError("El asiento no existe o no está activo.", 404);
+        }
+
+        let idPasajeroFinal = id_pasajero;
+
+        if (id_pasajero) {
+            const existe = await manager.findOneBy(Pasajero, { id_pasajero });
+
+            if (!existe) {
+                throw new AppError("El pasajero no existe.", 404);
+            }
+        } else if (pasajero) {
+            if (!pasajero.nombre || !pasajero.apellidos || !pasajero.fecha_nacimiento) {
+                throw new AppError("El pasajero requiere nombre, apellidos y fecha_nacimiento.");
+            }
+
+            const nuevo = await manager.save(Pasajero, {
+                nombre: pasajero.nombre,
+                apellidos: pasajero.apellidos,
+                fecha_nacimiento: pasajero.fecha_nacimiento,
+                telefono: pasajero.telefono ?? null,
+                correo: pasajero.correo ?? null
+            });
+
+            idPasajeroFinal = nuevo.id_pasajero;
+        }
+
+        const tarifa = await manager.findOneBy(Tarifa, {
+            id_ruta: corrida.id_ruta,
+            id_tipo_servicio: corrida.id_tipo_servicio,
+            orden_escala_origen,
+            orden_escala_destino,
+            activa: true
+        });
+
+        if (!tarifa) {
+            throw new AppError("No existe una tarifa activa para ese tramo y tipo de servicio.", 404);
+        }
+
+        const precioBase = Number(tarifa.precio);
+        let montoDescuento = 0;
+
+        if (id_descuento) {
+            const descuento = await manager.findOneBy(Descuento, { id_descuento, activo: true });
+
+            if (!descuento) {
+                throw new AppError("El descuento no existe o no está activo.", 404);
+            }
+
+            montoDescuento = Math.round(precioBase * Number(descuento.porcentaje)) / 100;
+        }
+
+        const boleto = await manager.save(Boleto, {
+            id_pasajero: idPasajeroFinal,
+            id_corrida,
+            id_ruta: corrida.id_ruta,
+            id_asiento,
+            orden_escala_origen,
+            orden_escala_destino,
+            id_tarifa: tarifa.id_tarifa,
+            id_descuento: id_descuento ?? null,
+            precio_base: precioBase.toFixed(2),
+            monto_descuento: montoDescuento.toFixed(2)
+        });
+
+        await manager.save(Pago, {
+            id_boleto: boleto.id_boleto,
+            monto: (precioBase - montoDescuento).toFixed(2),
+            metodo_pago,
+            referencia: referencia ?? null
+        });
+
+        return manager.findOne(Boleto, {
+            where: { id_boleto: boleto.id_boleto },
+            relations: relacionesBoleto()
+        });
+    });
+}
+
+export async function cambiarAsiento(id_boleto: number, datos: DatosCambio) {
+    if (!Number.isInteger(id_boleto)) {
+        throw new AppError("El id del boleto debe ser un número entero.");
+    }
+
+    if (!datos.id_asiento && !datos.orden_escala_origen && !datos.orden_escala_destino) {
+        throw new AppError("Debe enviar id_asiento, orden_escala_origen u orden_escala_destino.");
+    }
+
+    return AppDataSource.transaction(async (manager) => {
+        const boleto = await manager.findOneBy(Boleto, { id_boleto });
+
+        if (!boleto) {
+            throw new AppError("El boleto no existe.", 404);
+        }
+
+        if (boleto.estado === "CANCELADO") {
+            throw new AppError("No se puede modificar un boleto cancelado.", 409);
+        }
+
+        const anterior = {
+            id_asiento: boleto.id_asiento,
+            orden_escala_origen: boleto.orden_escala_origen,
+            orden_escala_destino: boleto.orden_escala_destino
+        };
+
+        const nuevo = {
+            id_asiento: datos.id_asiento ?? boleto.id_asiento,
+            orden_escala_origen: datos.orden_escala_origen ?? boleto.orden_escala_origen,
+            orden_escala_destino: datos.orden_escala_destino ?? boleto.orden_escala_destino
+        };
+
+        const cambioAsiento = nuevo.id_asiento !== anterior.id_asiento;
+        const cambioTramo = nuevo.orden_escala_origen !== anterior.orden_escala_origen
+            || nuevo.orden_escala_destino !== anterior.orden_escala_destino;
+
+        if (!cambioAsiento && !cambioTramo) {
+            throw new AppError("Los datos enviados son iguales a los actuales.");
+        }
+
+        if (nuevo.orden_escala_destino <= nuevo.orden_escala_origen) {
+            throw new AppError("La escala de destino debe ser posterior a la escala de origen.");
+        }
+
+        if (cambioAsiento) {
+            const asiento = await manager.findOneBy(Asiento, { id_asiento: nuevo.id_asiento });
+
+            if (!asiento || !asiento.activo) {
+                throw new AppError("El asiento no existe o no está activo.", 404);
+            }
+        }
+
+        await manager.update(Boleto, { id_boleto }, nuevo);
+
+        await manager.save(HistorialBoleto, {
+            id_boleto,
+            tipo_cambio: cambioAsiento && cambioTramo ? "MODIFICACION" : cambioAsiento ? "CAMBIO_ASIENTO" : "CAMBIO_TRAMO",
+            datos_anteriores: anterior,
+            datos_nuevos: nuevo,
+            motivo: datos.motivo ?? null
+        });
+
+        return manager.findOne(Boleto, {
+            where: { id_boleto },
+            relations: relacionesBoleto()
+        });
+    });
+}
+</file>
+
+<file path="src/services/consulta.service.ts">
+import { AppDataSource } from "../config/data-source";
+import { Terminal } from "../entity/Terminal";
+import { Ruta } from "../entity/Ruta";
+import { Escala } from "../entity/Escala";
+import { Corrida } from "../entity/Corrida";
+import { Pasajero } from "../entity/Pasajero";
+import { Boleto } from "../entity/Boleto";
+import { HistorialBoleto } from "../entity/HistorialBoleto";
+import { AsignacionUnidad } from "../entity/AsignacionUnidad";
+import { AppError } from "../middlewares/AppError";
+
+function validarId(valor: number, nombre: string) {
+    if (!Number.isInteger(valor) || valor <= 0) {
+        throw new AppError(`El id de ${nombre} debe ser un número entero.`);
+    }
+}
+
+export async function listarTerminales() {
+    return AppDataSource.getRepository(Terminal).find({ order: { id_terminal: "ASC" } });
+}
+
+export async function listarRutas() {
+    return AppDataSource.getRepository(Ruta).find({ order: { id_ruta: "ASC" } });
+}
+
+export async function listarEscalas(id_ruta: number) {
+    validarId(id_ruta, "la ruta");
+
+    const ruta = await AppDataSource.getRepository(Ruta).findOneBy({ id_ruta });
+
+    if (!ruta) {
+        throw new AppError("La ruta no existe.", 404);
+    }
+
+    return AppDataSource.getRepository(Escala).find({
+        where: { id_ruta },
+        relations: { terminal: true },
+        order: { orden: "ASC" }
+    });
+}
+
+export async function listarCorridas() {
+    return AppDataSource.getRepository(Corrida).find({
+        relations: { ruta: true, tipo_servicio: true },
+        order: { fecha_hora_salida_prog: "ASC" }
+    });
+}
+
+export async function obtenerCorrida(id_corrida: number) {
+    validarId(id_corrida, "la corrida");
+
+    const corrida = await AppDataSource.getRepository(Corrida).findOne({
+        where: { id_corrida },
+        relations: { ruta: true, tipo_servicio: true, itinerario: { escala: { terminal: true } } },
+        order: { itinerario: { id_itinerario: "ASC" } }
+    });
+
+    if (!corrida) {
+        throw new AppError("La corrida no existe.", 404);
+    }
+
+    return corrida;
+}
+
+export async function listarAsientos(id_corrida: number, origen: number, destino: number, idAutobus?: number) {
+    validarId(id_corrida, "la corrida");
+
+    if (!Number.isInteger(origen) || !Number.isInteger(destino) || destino <= origen) {
+        throw new AppError("Debe enviar origen y destino válidos, por ejemplo ?origen=1&destino=3.");
+    }
+
+    const corrida = await AppDataSource.getRepository(Corrida).findOneBy({ id_corrida });
+
+    if (!corrida) {
+        throw new AppError("La corrida no existe.", 404);
+    }
+
+    const asignacion = await AppDataSource.getRepository(AsignacionUnidad).findOneBy({
+        id_corrida,
+        estado_asignacion: "ASIGNADA"
+    });
+
+    const id_autobus = asignacion?.id_autobus ?? idAutobus;
+
+    if (!id_autobus) {
+        throw new AppError("La corrida no tiene autobús asignado. Envíe id_autobus en la consulta.");
+    }
+
+    const asientos = await AppDataSource.query(
+        `SELECT a.id_asiento, a.numero,
+            NOT EXISTS (
+                SELECT 1 FROM boleto b
+                WHERE b.id_corrida = $1
+                  AND b.id_asiento = a.id_asiento
+                  AND b.estado IN ('EMITIDO', 'CONFIRMADO')
+                  AND $2 < b.orden_escala_destino
+                  AND $3 > b.orden_escala_origen
+            ) AS disponible
+        FROM asiento a
+        WHERE a.id_autobus = $4 AND a.activo = TRUE
+        ORDER BY a.numero`,
+        [id_corrida, origen, destino, id_autobus]
+    );
+
+    return {
+        id_corrida,
+        id_autobus,
+        orden_escala_origen: origen,
+        orden_escala_destino: destino,
+        asientos
+    };
+}
+
+export async function listarPasajeros() {
+    return AppDataSource.getRepository(Pasajero).find({ order: { id_pasajero: "ASC" } });
+}
+
+export async function listarBoletos(id_corrida?: number) {
+    return AppDataSource.getRepository(Boleto).find({
+        where: id_corrida ? { id_corrida } : {},
+        relations: { pasajero: true, asiento: true },
+        order: { id_boleto: "ASC" }
+    });
+}
+
+export async function obtenerBoleto(id_boleto: number) {
+    validarId(id_boleto, "el boleto");
+
+    const boleto = await AppDataSource.getRepository(Boleto).findOne({
+        where: { id_boleto },
+        relations: { pasajero: true, corrida: true, asiento: true, tarifa: true, descuento: true, pagos: true }
+    });
+
+    if (!boleto) {
+        throw new AppError("El boleto no existe.", 404);
+    }
+
+    const historial = await AppDataSource.getRepository(HistorialBoleto).find({
+        where: { id_boleto },
+        order: { fecha_cambio: "ASC" }
+    });
+
+    return { ...boleto, historial };
+}
+</file>
+
+<file path="src/services/corrida.service.ts">
+import { AppDataSource } from "../config/data-source";
+import { Corrida } from "../entity/Corrida";
+import { Ruta } from "../entity/Ruta";
+import { TipoServicio } from "../entity/TipoServicio";
+import { Escala } from "../entity/Escala";
+import { ItinerarioCorrida } from "../entity/ItinerarioCorrida";
+import { AppError } from "../middlewares/AppError";
+
+interface DatosCorrida {
+    id_ruta?: number;
+    id_tipo_servicio?: number;
+    fecha_hora_salida_prog?: string;
+}
+
+export async function crearCorrida(datos: DatosCorrida) {
+    const { id_ruta, id_tipo_servicio, fecha_hora_salida_prog } = datos;
+
+    if (!id_ruta || !id_tipo_servicio || !fecha_hora_salida_prog) {
+        throw new AppError("Los campos id_ruta, id_tipo_servicio y fecha_hora_salida_prog son obligatorios.");
+    }
+
+    if (!Number.isInteger(id_ruta) || !Number.isInteger(id_tipo_servicio)) {
+        throw new AppError("Los campos id_ruta e id_tipo_servicio deben ser números enteros.");
+    }
+
+    const salida = new Date(fecha_hora_salida_prog);
+
+    if (isNaN(salida.getTime())) {
+        throw new AppError("La fecha_hora_salida_prog no tiene un formato válido.");
+    }
+
+    if (salida <= new Date()) {
+        throw new AppError("La fecha de salida debe ser posterior a la fecha actual.");
+    }
+
+    return AppDataSource.transaction(async (manager) => {
+        const ruta = await manager.findOneBy(Ruta, { id_ruta });
+
+        if (!ruta) {
+            throw new AppError("La ruta no existe.", 404);
+        }
+
+        if (!ruta.activa) {
+            throw new AppError("La ruta no está activa.");
+        }
+
+        const tipoServicio = await manager.findOneBy(TipoServicio, { id_tipo_servicio });
+
+        if (!tipoServicio) {
+            throw new AppError("El tipo de servicio no existe.", 404);
+        }
+
+        const escalas = await manager.find(Escala, {
+            where: { id_ruta },
+            order: { orden: "ASC" }
+        });
+
+        if (escalas.length < 2) {
+            throw new AppError("La ruta debe tener al menos dos escalas.");
+        }
+
+        const minutosTotales = escalas[escalas.length - 1].tiempo_estimado_minutos;
+        const llegada = new Date(salida.getTime() + minutosTotales * 60000);
+
+        const corrida = await manager.save(Corrida, {
+            id_ruta,
+            id_tipo_servicio,
+            fecha_hora_salida_prog: salida,
+            fecha_hora_llegada_prog: llegada
+        });
+
+        const itinerario = escalas.map((escala, indice) => {
+            const hora = new Date(salida.getTime() + escala.tiempo_estimado_minutos * 60000);
+
+            return manager.create(ItinerarioCorrida, {
+                id_corrida: corrida.id_corrida,
+                id_escala: escala.id_escala,
+                id_ruta,
+                hora_llegada_prog: indice === 0 ? null : hora,
+                hora_salida_prog: indice === escalas.length - 1 ? null : hora
+            });
+        });
+
+        await manager.save(itinerario);
+
+        return manager.findOne(Corrida, {
+            where: { id_corrida: corrida.id_corrida },
+            relations: {
+                ruta: true,
+                tipo_servicio: true,
+                itinerario: { escala: { terminal: true } }
+            },
+            order: { itinerario: { id_itinerario: "ASC" } }
+        });
+    });
+}
+
+export async function cancelarCorrida(id_corrida: number) {
+    if (!Number.isInteger(id_corrida)) {
+        throw new AppError("El id de la corrida debe ser un número entero.");
+    }
+
+    const repositorio = AppDataSource.getRepository(Corrida);
+    const corrida = await repositorio.findOneBy({ id_corrida });
+
+    if (!corrida) {
+        throw new AppError("La corrida no existe.", 404);
+    }
+
+    if (corrida.estado === "CANCELADA") {
+        throw new AppError("La corrida ya está cancelada.", 409);
+    }
+
+    if (corrida.estado === "FINALIZADA") {
+        throw new AppError("No se puede cancelar una corrida finalizada.", 409);
+    }
+
+    await repositorio.update({ id_corrida }, { estado: "CANCELADA" });
+
+    const [resumen] = await AppDataSource.query(
+        `SELECT
+            (SELECT COUNT(*) FROM boleto WHERE id_corrida = $1 AND estado = 'CANCELADO')::int AS boletos_cancelados,
+            (SELECT COUNT(*) FROM asignacion_conductor WHERE id_corrida = $1 AND estado_asignacion = 'LIBERADO')::int AS conductores_liberados,
+            (SELECT COUNT(*) FROM asignacion_unidad WHERE id_corrida = $1 AND estado_asignacion = 'LIBERADO')::int AS autobuses_liberados,
+            (SELECT COUNT(*) FROM asignacion_anden WHERE id_corrida = $1 AND estado_ocupacion = 'CANCELADA')::int AS andenes_cancelados,
+            (SELECT COUNT(*) FROM equipaje WHERE id_corrida = $1 AND estado = 'DEVOLUCION_PENDIENTE')::int AS equipaje_devolucion_pendiente`,
+        [id_corrida]
+    );
+
+    return {
+        mensaje: "Corrida cancelada correctamente.",
+        id_corrida,
+        estado: "CANCELADA",
+        cambios_automaticos: resumen
+    };
+}
+</file>
+
+<file path="src/app.ts">
+import express from "express";
+import cors from "cors";
+import { AppDataSource } from "./config/data-source";
+import routes from "./routes/index";
+import { rutaNoEncontrada, manejarErrores } from "./middlewares/error.middleware";
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.get("/api/health", async (req, res) => {
+    try {
+        await AppDataSource.query("SELECT 1");
+
+        res.status(200).json({
+            mensaje: "API RutaMaya funcionando",
+            baseDeDatos: "Conectada"
+        });
+    } catch (error) {
+        res.status(500).json({
+            mensaje: "Error de conexión",
+            baseDeDatos: "Desconectada"
+        });
+    }
+});
+
+app.use("/api", routes);
+
+app.use(rutaNoEncontrada);
+app.use(manejarErrores);
+
+export default app;
+</file>
+
+<file path="src/server.ts">
+import app from "./app";
+import { AppDataSource } from "./config/data-source";
+
+const PORT = 3000;
+
+AppDataSource.initialize()
+    .then(() => {
+        console.log("Conexión exitosa con PostgreSQL");
+
+        app.listen(PORT, () => {
+            console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error("Error al conectar con PostgreSQL:", error);
+        process.exit(1);
+    });
+</file>
+
+<file path=".gitkeep">
+
+</file>
+
+<file path="package.json">
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsc && node dist/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
+</file>
+
+</files>
